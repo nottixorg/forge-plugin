@@ -489,6 +489,9 @@ Un turno dura al massimo 10 minuti: dopo, la conversazione non è più `in_progr
 
 `notifications_list` legge la campanella dell'app, solo le tue e solo di questo workspace (risposte
 dell'agente, consegne, esiti e richieste, bozze); `unread: true` per quelle da leggere.
+Se sei admin, ci trovi anche gli avvisi delle automazioni del workspace (`kind` `workflow_failed`): uno
+quando un'automazione fallisce, fino alla prima esecuzione riuscita, e uno per ogni versione che non si
+pubblica; il link porta alla pagina dell'automazione.
 `notifications_mark_read` con l'id, `notifications_mark_all_read` per tutte. Con `kind` (`outcome`,
 `request`) o `collection` leggi invece gli avvisi delle richieste come le pagine delle richieste
 dell'app, con id numerici. Le preferenze (push ed email per genere, testo nella push, ore di silenzio):
