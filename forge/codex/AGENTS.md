@@ -297,7 +297,15 @@ persona. L'esito arriva in `notifications_list`.
 Solo con la chiave di un amministratore con i poteri da amministratore.
 
 1. `forge://flussi/nodi`: i nodi e le partenze che questo workspace ammette, coi campi di `with`.
-2. `workflows_write_definition` con `create: true` e la definizione `forge.workflows/v2`:
+2. Valida, poi scrivi: `workflows_validate` con la stessa `definition` (senza `create`) fa i controlli di
+   `workflows_write_definition` descritti sotto e non scrive niente. Dove la scrittura si ferma al primo
+   rifiuto con un 400, questa li fa tutti e risponde con `valid`, `errors` (ogni rifiuto con `step`, `uses`,
+   `field` ed `error`) e `checked`: quali controlli hanno girato (`nodes`, `registry`, `compiler`,
+   `permissions`). `valid` è true solo se tutti hanno girato e nessuno ha rifiutato; con `errors` vuoto e
+   `valid` false un controllo non ha girato, e la pubblicazione lo farà dopo. Correggi e rivalida finché è
+   valida, poi scrivi. Un nome già usato da un altro workflow o un errore della pubblicazione si vedono solo
+   dopo, in `workflows_list`.
+3. `workflows_write_definition` con `create: true` e la definizione `forge.workflows/v2`:
    `meta.name`, `triggers`, `steps`. Ogni passo dichiara il suo `kind`. Un nodo è
    `{"kind": "leaf", "id": "scrivi", "uses": "<nodo>", "with": {...}}`; i blocchi sono `foreach` (`in`, `as`,
    `steps`), `switch` (`cases` con `when` e `steps`, `default`), `try` (`steps`, `catch`), `parallel`
@@ -338,7 +346,7 @@ Solo con la chiave di un amministratore con i poteri da amministratore.
    (in AND, ognuno `{"field", "op", "value"}`, gli stessi operatori delle viste) e `limit` (0 = solo il
    conteggio). L'uscita del passo è `count` (tutti i record che passano i filtri), `records` e `has_more`:
    `${urgenti.count}` in un passo `notify.app` dopo manda il numero.
-3. La risposta dà il `name` del workflow pubblicato: usalo negli strumenti dopo. Nasce spento. Per qualche
+4. La risposta dà il `name` del workflow pubblicato: usalo negli strumenti dopo. Nasce spento. Per qualche
    secondo è ancora in pubblicazione (`provisioning_state: "pending"` nella risposta): gli strumenti
    rispondono 409 `workflows_publishing` con `retry_after`, e si riprova dopo quei secondi. Se la
    pubblicazione fallisce, `workflows_list` mostra il workflow in `unpublished` con `provisioning_state`
@@ -348,10 +356,10 @@ Solo con la chiave di un amministratore con i poteri da amministratore.
    (`provisioning_state` `delete_failed`), gli stessi strumenti rispondono 409 `workflow_delete_failed` con
    `compile_errors`: riscrivi la definizione con `create: false` per pubblicarla di nuovo. Un `name` che il
    workspace non ha, né pubblicato né scritto, è 404 `workflow_not_found`: rileggilo con `workflows_list`.
-4. `workflows_set_schedule` per l'orario (cron a 5 campi), `workflows_enable` per accenderlo,
+5. `workflows_set_schedule` per l'orario (cron a 5 campi), `workflows_enable` per accenderlo,
    `workflows_run_now` per provarlo subito. Fra due partenze, a mano o dall'orario, c'è una pausa: 429
    `workflows_trigger_cooldown`, con `retry_after` (i secondi da aspettare) e `cooldown_s` (quanto dura).
-5. `workflows_executions`, poi `workflows_logs` con l'`execution_id` per leggere cosa ha fatto ogni passo:
+6. `workflows_executions`, poi `workflows_logs` con l'`execution_id` per leggere cosa ha fatto ogni passo:
    ogni passo che ha girato (fuori da un `foreach`) ha una riga `step.done` col suo `id` in `step`. I dati che
    un passo produce non vanno nei log; per vederli mettili in un passo `return` alla fine
    (`{"kind": "return", "payload": {"saluto": "${saluto}"}}`) e leggi il risultato con
@@ -360,8 +368,8 @@ Solo con la chiave di un amministratore con i poteri da amministratore.
    risposta ha `note`. Riprova dopo 10-30 secondi prima di dire che non ci sono log.
 
 Debug: un'esecuzione fallita ha l'errore in `workflows_executions`; il passo che ha sbagliato e i suoi dati
-in `workflows_logs`. Correggi la definizione (`workflows_definition` per rileggerla,
-`workflows_write_definition` con `create: false`) e rilancia con `workflows_run_now`. `workflows_delete`
+in `workflows_logs`. Correggi la definizione (`workflows_definition` per rileggerla, `workflows_validate` per
+controllare la correzione, `workflows_write_definition` con `create: false`) e rilancia con `workflows_run_now`. `workflows_delete`
 cancella un'automazione e non si annulla: solo col sì della persona. Cancella subito la definizione
 (`workflows_definition` dà 404); il workflow pubblicato e il suo orario li toglie il provisioner dopo, e per
 qualche minuto (circa 4) `workflows_list` lo mostra ancora: la risposta lo dice con `published_removal: "pending"`.

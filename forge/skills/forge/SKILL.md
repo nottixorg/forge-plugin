@@ -55,7 +55,9 @@ Il server ha un prompt per ognuna, con i passi: `crea_elenco`, `costruisci_fluss
   interi con `collections_list`: con `collections_update` un passaggio rimandato con soli `from` e `to`
   tiene chi lo fa e i suoi effetti; `"who": null` toglie chi lo fa e lo lascia a chi può scrivere il record.
 - **Un'automazione**: `forge://flussi/nodi` per i nodi ammessi, coi campi obbligatori e le chiavi di
-  `runtime` di ognuno, `workflows_write_definition` (un campo che manca è un 400
+  `runtime` di ognuno, prima `workflows_validate` (gli stessi controlli della scrittura, tutti insieme,
+  senza scrivere: `valid` è true solo se `checked` dice che tutti hanno girato), poi
+  `workflows_write_definition` (un campo che manca è un 400
   `workflow_definition_incomplete` col passo e il campo, prima di scrivere; quello che il compilatore,
   provato a secco, rifiuta è un 400 `workflow_definition_invalid` con passo, campo e testo in `errors`),
   prova con `workflows_run_now`, lettura con `workflows_executions` e `workflows_logs`, orario con
