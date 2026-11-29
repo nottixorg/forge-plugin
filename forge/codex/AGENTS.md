@@ -391,8 +391,14 @@ non si scrivono né si cancellano da qui (409).
   la versione salvata dal workspace o, se non c'è, il file di Mademind. Solo con la chiave admin.
 - `night_rules_list` le elenca; `night_rules_get` dà il documento in uso (`in_use`), le versioni e le
   bozze. Per cambiarne una: copia `in_use.body`, cambia solo quello che serve, `night_rules_preview`.
+- `night_rules_guide` dà la guida di ogni campo di un'area (assegnazioni, turni, sostituzioni), con esempi
+  e un documento intero da copiare. Leggila prima di scrivere una bozza, soprattutto per portare regole da
+  un altro sistema (Supabase, un foglio): una regola si traduce nei campi che il motore ha, non in campi nuovi.
 - `night_rules_preview` scrive una bozza che nessun job legge e la controlla con lo schema del job: un
-  documento sbagliato è rifiutato con ogni motivo. Poi il job fa l'anteprima del giorno dopo con la
+  documento sbagliato è rifiutato con ogni motivo. Un campo, un valore o un controllo che il motore non ha
+  è un elemento di `details` con `code: "not_covered"` e `reason`: cosa il motore ha in quel punto e cosa
+  fare. Dillo alla persona regola per regola; non inventare un campo per farla passare. Nei turni una regola
+  che nessun controllo esprime si scrive con `not_covered` e il motivo, senza `checks`. Poi il job fa l'anteprima del giorno dopo con la
   bozza (chi lavora, quali lavori nascono) e scrive l'esito sulla bozza in qualche minuto.
 - Quando l'anteprima di una bozza è arrivata (`preview.page: true` nella versione), `night_rules_get` con
   `page_version` dà la sua pagina in `page.html`: chi lavora, quali lavori nascono, chi resta senza.
