@@ -236,7 +236,8 @@ Quello che oggi Forge non fa lo dici «non ancora», col compito che lo porterà
    - quando una riga cambia, manda una mail o chiama un servizio: un'automazione che parte dal cambio.
      Non ancora: nessuno la fa partire;
    - gira a un orario (`pg_cron`): un'automazione a orario, con lo `schedule` della partenza `cron`;
-   - è chiamata da fuori, con un webhook: un'automazione che parte da un webhook, non ancora;
+   - è chiamata da fuori, con un webhook: un'automazione con la partenza `webhook`, dove il workspace la
+     ammette (vedi «Automazioni»);
    - gira davanti a una persona, che vede la proposta e conferma: una mini app. Se scrive record, il
      manifesto elenca `records.create`, `records.update` o `records.set_status` e, per ogni collezione,
      i campi che scrive (`write.fields`), vedi «Mini app»;
@@ -356,6 +357,16 @@ Solo con la chiave di un amministratore con i poteri da amministratore.
    (`provisioning_state` `delete_failed`), gli stessi strumenti rispondono 409 `workflow_delete_failed` con
    `compile_errors`: riscrivi la definizione con `create: false` per pubblicarla di nuovo. Un `name` che il
    workspace non ha, né pubblicato né scritto, è 404 `workflow_not_found`: rileggilo con `workflows_list`.
+
+   Con una partenza `webhook` (`{"type": "webhook"}`, una sola per automazione, se `forge://flussi/nodi` la
+   elenca) la risposta ha anche `hook`: `url` è l'indirizzo a cui il sistema esterno manda la richiesta, una
+   POST firmata, e `secret_where` dice dove si prende il segreto di firma. Il segreto non passa mai dall'MCP:
+   lo crea e lo legge un amministratore nell'app di Forge, menu Automazioni, pagina dell'automazione, riquadro
+   Webhook, «Nuovo segreto». Si vede una volta sola, e la stessa pagina spiega come si firma la richiesta.
+   Dillo alla persona insieme all'indirizzo: finché il segreto non c'è, l'indirizzo risponde 401 a ogni
+   richiesta. Non chiedere il segreto alla persona e non scriverlo nella definizione: `hook_id`, `secret`,
+   `versions` e `url` in `config` li scrive Forge, e quello che metti lì viene ignorato. Riscrivere la
+   definizione tiene lo stesso indirizzo; togliere la partenza `webhook` lo spegne per sempre.
 5. `workflows_set_schedule` per l'orario (cron a 5 campi), `workflows_enable` per accenderlo,
    `workflows_run_now` per provarlo subito. Fra due partenze, a mano o dall'orario, c'è una pausa: 429
    `workflows_trigger_cooldown`, con `retry_after` (i secondi da aspettare) e `cooldown_s` (quanto dura).
